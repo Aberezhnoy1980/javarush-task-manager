@@ -84,4 +84,20 @@ public class Task {
     public void markCompleted(Instant completedAt) {
         this.completedAt = completedAt;
     }
+
+    public void update(String title, String description, LocalDate deadline, TaskStatus status, Instant now) {
+        this.title = title;
+        this.description = description;
+        this.deadline = deadline;
+        applyStatus(status, now);
+    }
+
+    private void applyStatus(TaskStatus newStatus, Instant now) {
+        if (newStatus == TaskStatus.DONE && this.status != TaskStatus.DONE) {
+            this.completedAt = now;
+        } else if (newStatus != TaskStatus.DONE) {
+            this.completedAt = null;
+        }
+        this.status = newStatus;
+    }
 }
