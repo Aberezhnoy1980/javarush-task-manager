@@ -80,4 +80,8 @@ public class Task {
     public Instant getCompletedAt() {
         return completedAt;
     }
+
+    public void markCompleted(Instant completedAt) {
+        this.completedAt = completedAt;
+    }
 }
