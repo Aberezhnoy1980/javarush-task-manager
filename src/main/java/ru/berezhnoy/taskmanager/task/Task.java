@@ -15,6 +15,7 @@ import ru.berezhnoy.taskmanager.user.User;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "tasks")
@@ -82,7 +83,7 @@ public class Task {
     }
 
     public void markCompleted(Instant completedAt) {
-        this.completedAt = completedAt;
+        this.completedAt = completedAt.truncatedTo(ChronoUnit.MICROS);
     }
 
     public void update(String title, String description, LocalDate deadline, TaskStatus status, Instant now) {
@@ -94,7 +95,7 @@ public class Task {
 
     private void applyStatus(TaskStatus newStatus, Instant now) {
         if (newStatus == TaskStatus.DONE && this.status != TaskStatus.DONE) {
-            this.completedAt = now;
+            markCompleted(now);
         } else if (newStatus != TaskStatus.DONE) {
             this.completedAt = null;
         }
