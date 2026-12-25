@@ -16,3 +16,16 @@ spring:
 jwt:
   secret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
   expiration-ms: 3600000
+
+logging:
+  structured:
+    format:
+      console: logstash
+  file:
+    name:
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus

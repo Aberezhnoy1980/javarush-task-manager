@@ -2,7 +2,7 @@
 
 Итоговый проект модуля Spring курса JavaRush. REST API для управления задачами: регистрация, вход, CRUD задач, фильтры, статистика, метрики и контейнерный запуск.
 
-Сейчас доступны регистрация, вход по JWT, полный CRUD своих задач, фильтрация, сортировка и недельная статистика. Администратор может прочитать чужую задачу по ID.
+Сейчас доступны регистрация, вход по JWT, полный CRUD своих задач, фильтрация, сортировка, недельная статистика, логи HTTP-запросов и защищённые метрики Actuator. Администратор может прочитать чужую задачу по ID.
 
 ## Стек
 
@@ -13,6 +13,7 @@
 - Spring Security + JWT
 - PostgreSQL
 - Spring Boot Actuator
+- Micrometer Prometheus
 - Maven Wrapper
 
 ## Требования
@@ -64,6 +65,14 @@ set +a
 
 Приложение слушает `http://127.0.0.1:8080`. При первом запуске на пустой базе создаётся схема из `schema.sql`. Повторный запуск сохраняет уже записанные данные.
 
+Логи запросов всегда пишутся в stdout. Файл для будущего Logstash включается отдельно и базовому запуску не нужен:
+
+```bash
+export LOG_FILE_PATH=logs/task-manager.log
+```
+
+Для будущего Compose-профиля `observability` понадобятся путь `logs/task-manager.log`, открытый `/actuator/health` и JWT для `/actuator/prometheus`.
+
 ## Сборка
 
 ```bash
@@ -93,6 +102,19 @@ curl -fsS http://127.0.0.1:8080/actuator/health
 ```
 
 Ожидаемый ответ содержит `"status":"UP"`.
+
+Метрики без токена недоступны. С JWT:
+
+```bash
+printf 'Authorization: Bearer %s\n' "$TOKEN" | curl -sS http://127.0.0.1:8080/actuator/metrics -H @-
+printf 'Authorization: Bearer %s\n' "$TOKEN" | curl -sS http://127.0.0.1:8080/actuator/prometheus -H @-
+```
+
+После запроса в stdout появляется строка вида:
+
+```text
+{"@timestamp":"...","message":"http_request","logger_name":"http.access","method":"GET","path":"/api/tasks","status":200,"durationMs":12,"user":"alice"}
+```
 
 Регистрация, вход, CRUD и статистика:
 
