@@ -81,6 +81,10 @@ docker compose down
 
 `docker compose down` сохраняет том PostgreSQL. Чтобы удалить данные, нужен `docker compose down -v`.
 
+Образ приложения: [hub.docker.com/r/aberezhnoy1980/task-manager](https://hub.docker.com/r/aberezhnoy1980/task-manager). Тег `dev` указывает на последнюю успешную сборку ветки `dev`.
+
+Демонстрационный стенд: [https://tasks.siteappika.ru](https://tasks.siteappika.ru). Health: [https://tasks.siteappika.ru/actuator/health](https://tasks.siteappika.ru/actuator/health).
+
 ## Ручной запуск через Maven
 
 1. Поднимите PostgreSQL и создайте базу `taskmanager`.
@@ -242,6 +246,17 @@ printf 'Authorization: Bearer %s\n' "$TOKEN" | curl -sS http://127.0.0.1:8080/ac
 ```text
 {"@timestamp":"...","message":"http_request","logger_name":"http.access","method":"GET","path":"/api/tasks","status":200,"durationMs":12,"user":"alice"}
 ```
+
+## CI/CD
+
+GitHub Actions на ветке `dev` выполняет:
+
+1. `./mvnw -B verify`
+2. проверку `docker compose config` и smoke-запуск базового Compose
+3. публикацию образа `aberezhnoy1980/task-manager:<sha>` и `aberezhnoy1980/task-manager:dev` в Docker Hub
+4. деплой на VPS: обновление `compose.prod.yaml`, `pull` образа и `docker compose up --wait`
+
+На сервере приложение слушает только `127.0.0.1:8080`. Caddy отдаёт HTTPS на `tasks.siteappika.ru`. Секреты стенда лежат в `/opt/task-manager/.env` и в GitHub Secrets, в репозиторий не попадают.
 
 ## Диаграммы
 
