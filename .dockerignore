@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+docs
+target
+logs
+*.log
+.env
+.env.*
+!.env.example
+observability/prometheus/token
+**/.DS_Store

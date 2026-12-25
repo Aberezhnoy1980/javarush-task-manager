@@ -1,0 +1,15 @@
+/docs/
+.env
+.env.*
+!.env.example
+/target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.log
+logs/
+observability/prometheus/token
+.DS_Store
